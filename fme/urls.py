@@ -1,6 +1,12 @@
 from django.urls import path, include
 from fme.views.learner import onboarding
 from fme.views.dashboard import administrator, learner, facilitator, invitation, authentication
+from fme.views.dashboard.password_reset import (
+    ForgotPasswordView,
+    VerifyPasswordResetCodeView,
+    ResendPasswordResetCodeView,
+    ResetPasswordView
+)
 
 dashboard_url = [
     # authentication
@@ -19,6 +25,12 @@ dashboard_url = [
 ]
 
 documented_urls = [
+    #password reset
+    path('forgot_password', ForgotPasswordView.as_view(), name='forgot_password'),
+    path('verify_password_reset_code', VerifyPasswordResetCodeView.as_view(), name='verify_password_reset_code'),
+    path('resend_password_reset_code', ResendPasswordResetCodeView.as_view(), name='resend_password_reset_code'),
+    path('reset_password', ResetPasswordView.as_view(), name='reset_password'),
+
     # nin verification and onbaording
     path('verify_nin', onboarding.VerifyNinView.as_view(), name='verify_nin'),
     path('create_learner_profile', onboarding.CreateLearnerView.as_view(), name='create_learner_profile'),

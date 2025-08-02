@@ -3,6 +3,7 @@ from fme.models.user import User
 from rest_framework import serializers
 from fme.serializers.base import BaseSerializer
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from fme.models.password_reset import PasswordResetToken
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 
 class BaseUserSerializer(BaseSerializer):
@@ -95,39 +96,98 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         return data
 
 
+class ForgotPasswordSerializer(BaseSerializer):
+    email = serializers.EmailField(help_text="Enter your registered email address")
 
+    def validate_email(self, value):
+        email = value.lower().strip()
+        if not User.objects.filter(email=email).exists():
+            raise serializers.ValidationError("No account found with this email address")
+        return email
 
+class VerifyPasswordResetCodeSerializer(BaseSerializer):
+    """Step 2: Verify the code sent to email"""
+    email = serializers.EmailField()
+    verification_code = serializers.CharField(
+        max_length=5,
+        min_length=5,
+        help_text="5-digit verification code sent to your email"
+    )
 
+    def validate_verification_code(self, value):
+        if not value.isdigit() or len(value) != 5:
+            raise serializers.ValidationError("Verification code must be exactly 5 digits")
+        return value
 
+    def validate(self, data):
+        email = data.get('email')
+        code = data.get('verification_code')
+        
+        token, error_msg = PasswordResetToken.verify_code(email, code)
+        if error_msg:
+            raise serializers.ValidationError(error_msg)
+        
+        data['token'] = token
+        return data
 
+class ResendPasswordResetCodeSerializer(BaseSerializer):
+    email = serializers.EmailField()
 
+    def validate_email(self, value):
+        email = value.lower().strip()
+        if not User.objects.filter(email=email).exists():
+            raise serializers.ValidationError("No account found with this email address")
+        return email
 
+class ResetPasswordSerializer(BaseSerializer):
+    email = serializers.EmailField()
+    verification_code = serializers.CharField(max_length=5, min_length=5)
+    password = serializers.CharField(
+        min_length=8,
+        help_text="New password - minimum 8 characters"
+    )
+    confirm_password = serializers.CharField(
+        min_length=8,
+        help_text="Confirm your new password"
+    )
 
+    def validate_verification_code(self, value):
+        if not value.isdigit() or len(value) != 5:
+            raise serializers.ValidationError("Invalid verification code format")
+        return value
 
-# class UserCreateSerializer(serializers.ModelSerializer):
-#     class Meta:
-#         model = User
-#         fields = [
-#             'email', 'first_name', 'last_name', 'phone_number',
-#             'password', 'role'
-#         ]
-#         extra_kwargs = {
-#             'password': {'write_only': True}
-#         }
-    
-#     def create(self, validated_data):
-#         password = validated_data.pop('password')
-#         user = User(**validated_data)
-#         user.set_password(password)
-#         user.save()
-#         return user
+    def validate_password(self, value):
+        # Basic password validation
+        if len(value) < 8:
+            raise serializers.ValidationError("Password must be at least 8 characters long")
+        
+        if not re.search(r'[A-Za-z]', value):
+            raise serializers.ValidationError("Password must contain at least one letter")
+        
+        if not re.search(r'\d', value):
+            raise serializers.ValidationError("Password must contain at least one number")
+        
+        return value
 
-# class DetailedUserSerializer(UserSerializer):
-#     learner_profile = LearnerProfileSerializer(read_only=True)
-#     mentor_profile = MentorProfileSerializer(read_only=True)
-#     facilitator_profile = FacilitatorProfileSerializer(read_only=True)
-    
-#     class Meta(UserSerializer.Meta):
-#         fields = UserSerializer.Meta.fields + [
-#             'learner_profile', 'mentor_profile', 'facilitator_profile'
-#         ]
+    def validate(self, data):
+        # Check if passwords match
+        if data.get('password') != data.get('confirm_password'):
+            raise serializers.ValidationError("Passwords do not match")
+        
+        # Verify the token is still valid and verified
+        email = data.get('email')
+        code = data.get('verification_code')
+        
+        try:
+            token = PasswordResetToken.objects.get(
+                email=email,
+                verification_code=code,
+                status=PasswordResetToken.Status.VERIFIED
+            )
+            
+            if token.is_expired():
+                raise serializers.ValidationError("Verification code has expired")
+                
+            data['token'] = token
+        except PasswordResetToken.DoesNotExist:
+            raise serializers.ValidationError("Invalid or unverified code")

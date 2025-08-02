@@ -3,7 +3,7 @@
 #local
 @baseUrl = http://localhost:8000/api/dashboard
 # @token =  Token 9f61b47724046e2b46cc5670a5062869815d8b9a
-# @token =  Token ca723cacc8fa82b4b52142ebd2467c3d0fb1d085
+@token =  Token 819a69f469fc2871f5f84dd7eddf2e8b0196c7f9
 @token = Token {{login.response.body.$.data.token}}
 
 ###

@@ -178,7 +178,7 @@ LAST_ACTIVE_THRESHOLD = env.int('LAST_ACTIVE_THRESHOLD', 5) # in minutes
 DEFAULT_PAGINATION_SIZE = env.int('DEFAULT_PAGINATION_SIZE', 10)
 GENERAL_REQUEST_TIMEOUT = env.int('GENERAL_REQUEST_TIMEOUT', 45)
 
-FME_FROM_EMAIL = env.str('SENDER_EMAIL', 'info@fme.com.ng')
+FME_FROM_EMAIL = env.str('SENDER_EMAIL', 'noreply@prunedge.com')
 FME_CONTACT_EMAIL = env.str('FME_CONTACT_EMAIL', 'info@fme.com.ng')
 FME_DOC_LICENCE_TYPE = env.str('FME_DOC_LICENCE_TYPE', 'BSD License')
 FME_TERMS_OF_SERVICE_URL = env.str('FME_TERMS_OF_SERVICE_URL', 'https://fme.io/terms')

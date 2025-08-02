@@ -3,7 +3,7 @@
 #local
 @baseUrl = http://localhost:8000/api
 # @token =  Token 9f61b47724046e2b46cc5670a5062869815d8b9a
-@token =  Token ca723cacc8fa82b4b52142ebd2467c3d0fb1d085
+@token =  Token 819a69f469fc2871f5f84dd7eddf2e8b0196c7f9
 
 
 ###
@@ -58,6 +58,55 @@ curl -X POST \
   -F 'resume=@receipt.pdf'
 
 
+@baseUrl = http://localhost:8000/api
+
+###
+# Step 1: Forgot Password - Enter email address
+# @name forgotPassword
+POST {{baseUrl}}/forgot_password
+Content-Type: application/json
+Accept: application/json; charset=utf-8
+
+{
+    "email": "admin@mail.com"
+}
+
+###
+# Step 2: Verify Account - Enter 5-digit code from email (Image 2)
+# @name verifyPasswordResetCode
+POST {{baseUrl}}/verify_password_reset_code
+Content-Type: application/json
+Accept: application/json; charset=utf-8
+
+{
+    "email": "jmofahamiit2000@gmail.com",
+    "verification_code": "12345"
+}
+
+###
+# Step 2b: Resend verification code if needed
+# @name resendPasswordResetCode
+POST {{baseUrl}}/resend_password_reset_code
+Content-Type: application/json
+Accept: application/json; charset=utf-8
+
+{
+    "email": "jmofahamiit2000@gmail.com"
+}
+
+###
+# Step 3: Reset Password - Set new password (Image 1)
+# @name resetPassword
+POST {{baseUrl}}/reset_password
+Content-Type: application/json
+Accept: application/json; charset=utf-8
+
+{
+    "email": "jmofahamiit2000@gmail.com",
+    "verification_code": "12345",
+    "password": "newPassword123",
+    "confirm_password": "newPassword123"
+}
 
 # https://api.object-storage.prunedge.com/coursera-dev-storage/resume/receipt.pdf
 
